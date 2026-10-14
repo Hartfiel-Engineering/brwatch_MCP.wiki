@@ -58,9 +58,15 @@ strings. Idempotent: adding the same PV twice is a no-op.
 - `pv` — the watch spec in short form:
   - `cpu_desc->var_name` for global PVs
   - `cpu_desc->task_name:var_name` for task-local PVs
+  - `cpu_desc->struct.member.leaf` or `cpu_desc->task:struct.member.leaf`
+    for struct-member access (any depth)
 
   `cpu_desc` is the exact `descriptor` from `brwatch.ini` `[CPUn]` section
   (e.g. `/RT=1000 /IP=127.0.0.1`). Not the IP alone.
+
+  The leaf (final segment) must be a scalar — structs and arrays can't be
+  watched directly. If you point at a struct, the error message will tell
+  you so and list the struct's immediate children.
 
 ### Returns
 
@@ -80,7 +86,9 @@ Claude calls this once per PV before a `start_logging`:
 ```python
 add_watch("/RT=1000 /IP=192.168.1.5->Stamper:gCycleMs")
 add_watch("/RT=1000 /IP=192.168.1.5->Stamper:gMotorSpeed")
-add_watch("/RT=1000 /IP=192.168.1.5->gMainsOk")   # global, no task
+add_watch("/RT=1000 /IP=192.168.1.5->gMainsOk")               # global, no task
+add_watch("/RT=1000 /IP=192.168.1.5->gSim.Time.Time")         # struct member
+add_watch("/RT=1000 /IP=192.168.1.5->gBuildVersion.Project.ProjectName")
 ```
 
 ## `remove_watch(pv)`

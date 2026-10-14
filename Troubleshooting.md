@@ -53,8 +53,24 @@ not the one in the repo root.
 
 ### `[ERROR] AddPvar: Global PVAR 'X' not found under CPU '...'`
 
-The var exists on the PLC but under a task, not globally. Try the local
-form: `--pv "cpu_desc->task_name:var_name"`.
+The error message now lists the globals that WERE enumerated. Three
+subcases:
+
+- `Available globals: (none - PLC refused browse, check ANSL user rights)`
+  — PVI connected but got an empty variable list. For ANSL this almost
+  always means the anonymous user doesn't have Read rights. Open the AS
+  project, go to Configuration → User Management, confirm an "Anonymous"
+  user exists with at least Read role for the vars you want to watch.
+
+- `Available globals: gFoo, gBar, gBaz, ...` — PVI is browsing fine, your
+  var name just isn't in that list. Pick one from the list, or check
+  whether it's actually task-local (use `cpu->task:var` form instead).
+
+- Available list contains a struct that is the ancestor of what you want
+  (e.g. you asked for `gSim.Time.Time` and the list shows `gSim`) — the
+  struct-member traversal should handle this, but if it fails with
+  `Struct member 'gSim.Time' not found. Siblings under 'gSim': ...` then
+  the member name is wrong — pick from the siblings list.
 
 To discover what tasks and PVs exist, launch the GUI, connect to the
 PLC, and expand the CPU → task tree. The task's `descriptor` is what you

@@ -123,11 +123,18 @@ Ctrl+C is handled by `SetConsoleCtrlHandler` posting `WM_QUIT`.
 
 ### `--pv` format
 
-- **Global**: `cpu_desc->var_name`
-- **Local**: `cpu_desc->task_desc:var_name`
+- **Global scalar**: `cpu_desc->var_name`
+- **Local scalar**: `cpu_desc->task_desc:var_name`
+- **Struct member**: `cpu_desc->struct.member.leaf` (any depth) — walks
+  each level via `PviReadStructElements`. Also works under a task:
+  `cpu_desc->task:struct.member.leaf`.
 
 `cpu_desc` is the exact `descriptor` from the `[CPUn]` section in
 brwatch.ini — e.g., `/RT=1000 /IP=127.0.0.1`. **Not** the IP alone.
+
+The leaf (final dotted segment) must be a scalar; structs and arrays are
+rejected with a clear error. If a segment doesn't match, the error lists
+the siblings available at that level so you can correct the name.
 
 ### Examples
 
